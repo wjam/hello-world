@@ -10,6 +10,7 @@
   minimumReleaseAge: "7 days",
   // Don't create branches/PRs until the release age is met, otherwise Renovate opens PRs with a pending status check.
   internalChecksFilter: "strict",
+  schedule: ["* * 1 * *"], // monthly
 
   // config:recommended sets prHourlyLimit to 2, which would throttle the weekly compose batch inside a 4-hour schedule window.
   prHourlyLimit: 0,
@@ -18,31 +19,33 @@
   postUpdateOptions: ["gomodTidy", "gomodUpdateImportPaths"],
 
   packageRules: [
-    // ---------- github-actions ----------
-    {
-      matchManagers: ["github-actions"],
-      schedule: ["* * 1 * *"] // monthly
-    },
     {
       matchManagers: ["github-actions"],
       matchUpdateTypes: ["minor", "patch"],
       groupName: "github-actions minor-update",
-      "automerge": true,
+      "automerge": true
     },
 
-    // ---------- gomod ----------
     {
-      matchManagers: ["gomod"],
-      schedule: ["* * 1 * *"] // monthly
+      matchManagers: ["dockerfile"],
+      matchUpdateTypes: ["minor", "patch", "digest", "pin", "pinDigest"],
+      automerge: true
     },
+
     {
       matchManagers: ["gomod"],
       matchUpdateTypes: ["minor", "patch"],
       groupName: "gomod minor-update",
-      "automerge": true,
+      "automerge": true
     },
+
+    // ---------- keep builder and go.mod go directive together ----------
     {
       groupName: "Go Runtime environment",
+      "matchManagers": ["gomod", "dockerfile"],
+      "matchDepNames": ["go", "golang"],
+    },
+    {
       "matchManagers": ["gomod"],
       "matchDepNames": ["go"],
       "matchDepTypes": ["golang"],
