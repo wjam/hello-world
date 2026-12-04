@@ -6,7 +6,7 @@ COPY *.go .
 
 RUN CGO_ENABLED=0 go build -o app -ldflags "-w -s" -trimpath .
 
-FROM gcr.io/distroless/static-debian12
+FROM gcr.io/distroless/static-debian12@sha256:d75cdd72874d4790092fcb1b058493ecf6bb5bf2b2b897045b00ff01d91843f2
 
 COPY --from=builder /etc/passwd /etc/passwd
 COPY --from=builder /src/app /usr/local/bin/app
